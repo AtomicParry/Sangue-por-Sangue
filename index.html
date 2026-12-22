@@ -138,6 +138,21 @@ nav{z-index:6}
 @media(max-width:760px){.eras{grid-template-columns:1fr}}
 .hid{position:relative}.hid::before{content:"🙈 oculta · só mestres";display:block;font-size:11px;color:var(--m);margin:0 0 4px 4px}.hid .rc{border-style:dashed;border-color:#777}
 #hr.on{background:linear-gradient(#e0252f,#a31820);border-color:var(--r)}
+.cbs{position:fixed;top:56px;left:0;right:0;bottom:0;overflow:auto;z-index:1;background:#050505;display:flex}
+.cbb{position:relative;margin:auto;flex:none;background:#0c0c0c;box-shadow:0 0 40px #000;touch-action:none}.cbb.t-ocultar,.cbb.t-porta,.cbb.t-medir{cursor:crosshair}.cbb.t-revelar{cursor:pointer}
+.cbi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.cbv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.cbv.top{z-index:3}.cbf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.cbg line{stroke:#fff;stroke-opacity:.2;stroke-width:1}
+.tk{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:3px solid #fff;background:#111 center/cover;box-shadow:0 0 10px #000;touch-action:none;display:grid;place-items:center;user-select:none;z-index:2}
+.tk.npc{border-color:var(--r2)}.tk.sel{box-shadow:0 0 0 3px #fff,0 0 22px #fff}.tk i{font-style:normal;font-size:1.6em}
+.tn{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;background:#000b;padding:0 6px;border-radius:8px;margin-top:2px;pointer-events:none}
+.hd{fill:#d3202c55;stroke:#ff4a55;stroke-dasharray:8 6;stroke-width:2}.hp{fill:#000}.vc{fill:none;stroke:#fff;stroke-opacity:.45;stroke-dasharray:6 6;stroke-width:2}
+.dr{stroke:#d3202c;stroke-width:10;stroke-linecap:round;pointer-events:stroke;cursor:pointer}.dr.open{stroke:#fff;stroke-width:6;stroke-dasharray:4 14;opacity:.75}.cbv.ro .dr{pointer-events:none}
+#rl{stroke:#fff;stroke-width:3;stroke-dasharray:10 6}#rt{fill:#fff;font-size:22px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#000;stroke-width:5px}
+.cbtb{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:#000c;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:6px 10px;max-width:calc(100vw - 340px)}
+.cbtb button{padding:6px 10px;font-size:12px}.cbtb .on{background:linear-gradient(#e0252f,#a31820);border-color:var(--r)}
+.cbfx{position:fixed;top:56px;left:0;right:0;bottom:0;pointer-events:none;z-index:2}
+@media(min-width:1100px){body.dopen .cbs,body.dopen .cbfx{right:320px}}
 </style>
 </head>
 <body>
@@ -236,7 +251,7 @@ const initDice = () => {
   if ($("#dclr")) $("#dclr").onclick = async () => { if (!confirm("Limpar o histórico de rolagens?")) return; for (const c of ["rolls", "rollsm"]) { const s = await db.collection(c).limit(200).get(); await Promise.all(s.docs.map(d => d.ref.delete())); } };
   renderLog(); };
 const EFX = [{"n": 1, "t": "Atordoar um Local", "d": "Após um golpe Desarmado ou Concussivo que cause dano depois da armadura, o local atingido fica inutilizado por tantos turnos quanto os pontos de dano sofridos. Peito ou abdômen deixam o alvo capaz apenas de se defender; um golpe na cabeça impede qualquer ação enquanto durar o efeito.", "r": "O alvo faz Tolerância (Endurance) oposta à rolagem original de ataque. Se vencer, evita o atordoamento.", "g": ["of"]}, {"n": 2, "t": "Agarrar o Inimigo", "d": "Com uma mão livre ou apêndice equivalente, segure um alvo ao alcance de combate Desarmado. Ele não consegue se afastar enquanto permanecer agarrado.", "r": "No próprio turno, o alvo pode gastar 1 Ponto de Ação e tentar uma disputa de Força Bruta (Brawn) ou Desarmado contra quem o segura; quem agarra determina qual das duas perícias será usada.", "g": ["of"]}, {"n": 3, "t": "Precisão de um Atirador", "d": "Em um ataque à distância, desloque o local sorteado do acerto em um passo para uma região adjacente. O efeito pode ser escolhido novamente para mover mais um passo por escolha. Não muda o resultado do ataque para qualquer local desejado. Não exige teste adicional.", "r": "", "g": ["of"]}, {"n": 4, "t": "Ficar de Pé", "d": "Se estiver caído, aproveite a abertura criada pela defesa para se levantar imediatamente, inclusive enquanto estiver engajado em combate corpo a corpo. Não exige ação de movimento nem novo teste.", "r": "", "g": ["de"]}, {"n": 5, "t": "Empurrar o Adversário", "d": "Empurre o alvo 1 m para cada 2 pontos do dano rolado com escudo ou Força Aprimorada; com outros ataques Desarmados ou Concussivos, 1 m para cada 3 pontos. Use o dano antes de armadura ou bloqueio. Só funciona contra alvos de até o dobro do TAM de quem ataca.", "r": "Se colidir com um obstáculo, o alvo faz Atletismo ou Acrobacia em dificuldade Difícil para não cair.", "g": ["of"]}, {"n": 6, "t": "Escolher o Local", "d": "Escolha diretamente o local do corpo atingido pelo golpe, desde que esteja ao alcance. Em ataques à distância, só pode ser aplicado com acerto Crítico, conforme a regra do Gemini Force. Não exige novo teste.", "r": "", "g": ["of"]}, {"n": 7, "t": "Danificar um Item", "d": "Em um ataque ou defesa, direcione o dano da arma a um objeto carregado ou empunhado pelo adversário em vez de ferir o próprio alvo. Subtraia os Pontos de Armadura do item e reduza seus Pontos de Vida; ao chegar a zero, ele é destruído. Armadura vestida requer arma com a propriedade adequada para danificá-la. Não há teste adicional.", "r": "", "g": ["of", "de"]}, {"n": 8, "t": "Causar uma Distração", "d": "Intimide, provoque ou engane o oponente durante o ataque ou defesa. Se ele cair na distração, o próximo teste que fizer como parte de uma ação ou reação fica um grau de dificuldade mais difícil.", "r": "Quem distrai rola Enganação, Influência ou Intimidação como ação livre; o alvo opõe Intuição (Insight). Com um Poder, use o teste indicado pelo Poder; na ausência dele, Atletismo para manifestações físicas ou Vontade para mentais.", "g": ["of", "de"]}, {"n": 9, "t": "Derrubar o Oponente", "d": "Derrube o adversário para deixá-lo caído. Pode ser escolhido em ataque ou defesa, respeitando a distância e a possibilidade física de alcançar o alvo.", "r": "O alvo escolhe Força Bruta (Brawn), Evasão ou Acrobacia e faz teste oposto à rolagem original de quem aplicou o efeito. Se perder, cai. Alvos com mais de duas pernas podem usar Atletismo com um grau de facilidade.", "g": ["of", "de"]}, {"n": 10, "t": "Desarmar Oponente", "d": "Arranque ou golpeie o item empunhado pelo alvo. Se o desarme funcionar, ele cai aos pés do alvo quando o Modificador de Dano de quem desarma não for positivo, ou é lançado a uma distância em metros equivalente ao resultado desse modificador. Com uma mão livre e ataque ou defesa Desarmado, é possível tomar a arma em vez de lançá-la. Exige alvo com até o dobro do TAM de quem desarma.", "r": "O alvo faz Estilo de Combate oposto à rolagem original de ataque ou defesa. A resistência fica um grau mais difícil se a arma desarmante for maior, ou um grau mais fácil se for menor.", "g": ["of", "de"]}, {"n": 11, "t": "Retomar Cobertura", "d": "Volte imediatamente para trás de uma cobertura que já estava usando e que ainda esteja adjacente. Não consome ação de movimento nem exige teste adicional.", "r": "", "g": ["of", "de"]}, {"n": 12, "t": "Emaranhar um Local", "d": "Com arma de emaranhamento ou Poder capaz de prender, imobilize o local atingido. Braço preso não usa o que segura; perna presa impede movimento; cabeça, peito ou abdômen presos tornam os testes um grau mais difíceis. No turno seguinte, quem mantém a imobilização pode gastar 1 Ponto de Ação para tentar Derrubar automaticamente.", "r": "Para escapar, o alvo gasta 1 Ponto de Ação e disputa Força Bruta (Brawn) com quem o prendeu; também pode danificar ou desarmar o objeto que o prende.", "g": ["of", "de"]}, {"n": 13, "t": "Golpes Múltiplos", "d": "Gaste 1 Ponto de Ação para fazer imediatamente outro ataque Desarmado com uma parte do corpo diferente da usada no golpe anterior. O ataque extra ocorre no mesmo turno e pode vir após um golpe inicial com arma.", "r": "Quem executa rola normalmente o ataque Desarmado adicional; o defensor pode reagir conforme as regras usuais de combate.", "g": ["of"]}, {"n": 14, "t": "Golpe de Impacto", "d": "Role duas vezes o dano básico da arma, ataque Desarmado ou Poder e fique com o maior resultado. O Modificador de Dano não é rolado duas vezes; aplique-o normalmente após escolher o melhor dano básico.", "r": "", "g": ["of"]}, {"n": 15, "t": "Causar Restrição", "d": "Com arma de fogo automática em ataque à distância, force o inimigo a se abrigar ou permanecer coberto. Mesmo que o disparo não cause dano, se o efeito vencer o alvo não poderá atacar no próximo turno; ele ainda pode se mover protegido, recarregar ou praticar outras ações.", "r": "O alvo faz Vontade oposta à rolagem original do ataque à distância. Se vencer, evita a Restrição.", "g": ["of"]}, {"n": 16, "t": "Pressionar Vantagem", "d": "Mantenha o adversário na defensiva ou provoque uma abertura: ele não pode realizar uma Ação de Ataque no próximo turno. Continua livre para defender, movimentar-se ou executar outras ações permitidas. Não há teste adicional.", "r": "", "g": ["of", "de"]}, {"n": 17, "t": "Recarga Rápida", "d": "Em arma com tempo de recarga, reduza em um turno a preparação do próximo disparo para cada vez que escolher este efeito. Pode ser aplicado várias vezes na mesma troca. Se chegar a zero, recarregar passa a ser uma ação livre. Não há teste adicional.", "r": "", "g": ["of"]}, {"n": 18, "t": "Stand Fast", "d": "Firme sua posição ao defender para ignorar o recuo ou a Pancada (Bash) causada pelo ataque recebido. Aplica-se ao deslocamento forçado; não remove por si só o dano do golpe. Não exige teste adicional.", "r": "", "g": ["de"]}, {"n": 19, "t": "Bater em Retirada", "d": "Aproveite a abertura no combate para fazer um deslocamento rápido para longe do oponente, sem precisar rolar para desengajar. Este efeito não amplia o alcance normal do deslocamento.", "r": "", "g": ["of", "de"]}, {"n": 20, "t": "Contornar a Defesa", "d": "Em ataque Crítico, escolha uma proteção para superar: ignore a armadura do local atingido, ignore a cobertura alcançável ou trate uma Esquiva/Bloqueio bem-sucedido como falha. Se a cobertura não puder ser atravessada de modo plausível, um disparo de precisão pode contorná-la, mas o dano é rolado duas vezes e fica o menor.", "r": "", "g": ["cr", "of"]}, {"n": 21, "t": "Aprimorar Defesa", "d": "Após uma defesa Crítica, escolha: bloquear integralmente o ataque apesar do tamanho/Força da arma inimiga; preparar um contra-ataque que anula, pelo restante do combate, um Efeito Especial específico usado por esse adversário e devolve um efeito comum; ou libertar-se automaticamente de agarramento/emaranhamento sem gastar Ponto de Ação.", "r": "", "g": ["cr", "de"]}, {"n": 22, "t": "Forçar Falha do Oponente", "d": "Quando o oponente sofre um Fumble, combine este efeito com outro Efeito Especial que normalmente permite resistência por teste oposto. A resistência do oponente contra o efeito combinado falha automaticamente, seja a vantagem obtida em ataque ou defesa.", "r": "", "g": ["cr", "of", "de"]}, {"n": 23, "t": "Maximizar Dano", "d": "Em um ataque Crítico, um dado do dano básico da arma ou do Poder assume automaticamente o seu valor máximo; role os demais dados normalmente. Pode repetir o efeito para maximizar outros dados do mesmo ataque, mas não os dados do Modificador de Dano.", "r": "", "g": ["cr", "of"]}, {"n": 24, "t": "Selecionar Alvo", "d": "Quando o atacante sofre um Fumble, desvie o ataque para outro alvo: em combate corpo a corpo, ele deve estar adjacente e ao alcance da arma; à distância, deve estar na linha de tiro original. O novo alvo é atingido automaticamente, sofre dano normal e o golpe não gera Efeitos Especiais. Se plausível, o próprio atacante pode ser atingido em um local aleatório.", "r": "", "g": ["cr", "de"]}];
-let efF = "todos", efQ = "", hideRoll = false, rollSub = null;
+let efF = "todos", efQ = "", hideRoll = false, rollSub = null, cbTool = "mover", cbSel = null, cbZoom = 1, cbPend = null;
 const newSheet = new Set();
 const FXS = [["rain", "🌧 Chuva"], ["storm", "⛈ Tempestade"], ["snow", "❄ Neve"], ["cold", "🥶 Frio"], ["fog", "🌫 Névoa"], ["night", "🌙 Noite"], ["embers", "🔥 Brasas"], ["alert", "🚨 Alerta"]];
 const SFX = [["trovao", "⚡ Trovão"], ["explosao", "💥 Explosão"], ["espadas", "⚔ Espadas"], ["sino", "🔔 Sino"]];
@@ -290,6 +305,11 @@ auth.onAuthStateChanged(u => {
   subs.push(db.doc("session/current").onSnapshot(s => { cache.session = s.data() || {}; const sf = cache.session.sfx; if (AU.last === undefined) AU.last = sf?.id ?? 0; else if (sf && sf.id != AU.last) { AU.last = sf.id; AU.once(sf.n); } AU.sync(cache.session.fx); if (tab === "sessao") render(); }));
   subs.push(db.collection("rolls").orderBy("t", "desc").limit(40).onSnapshot(s => { cache.rolls = s.docs.map(d => ({id: d.id, ...d.data()})).reverse(); renderLog(); }, e => toast("Rolagens: " + e.code)));
   subs.push(db.doc("session/iniciativa").onSnapshot(s => { cache.ini = s.data() || {list: [], turno: 0}; renderIni(); }, e => toast("Iniciativa: " + e.code)));
+  subs.push(db.doc("session/combate").onSnapshot(s => { cache.cb = s.data() || {}; if (tab === "sessao" && cache.session.mod == "mapa") render(); }, e => toast("Combate: " + e.code)));
+  subs.push(db.collection("cena").onSnapshot(s => { cache.cena = s.docs.map(d => ({id: d.id, ...d.data()})); if (tab === "sessao") render(); }, e => toast("Cena: " + e.code)));
+  subs.push(db.doc("session/cimg").onSnapshot(s => { const d = s.data()?.img || ""; if (cache.cimgSrc === d) return; cache.cimgSrc = d; if (cache.cimgUrl) URL.revokeObjectURL(cache.cimgUrl); cache.cimgUrl = "";
+    const done = () => { if (tab === "sessao" && cache.session.mod == "mapa") render(); };
+    if (!d) return done(); fetch(d).then(r => r.blob()).then(b => { cache.cimgUrl = URL.createObjectURL(b); done(); }).catch(() => { cache.cimgUrl = d; done(); }); }, e => toast("Mapa: " + e.code)));
   subs.push(db.doc("masters/" + u.uid).onSnapshot(s => { isAdmin = s.exists; npcSub?.(); npcSub = null; rollSub?.(); rollSub = null;
     if (isAdmin) rollSub = db.collection("rollsm").orderBy("t", "desc").limit(40).onSnapshot(r => { cache.rollsm = r.docs.map(d => ({id: d.id, ...d.data()})).reverse(); renderLog(); }, e => toast("Rolagens ocultas: " + e.code)); else { cache.rollsm = []; hideRoll = false; }
     if (isAdmin) npcSub = db.collection("npcs").onSnapshot(n => { cache.npcs = n.docs.map(d => ({id: d.id, ...d.data()})); if (tab === "npcs" && !openNpc) render(); });
@@ -471,28 +491,116 @@ async function sheetView(id, coll = "fichas") {
 }
 
 /* ---------- SESSÃO ---------- */
-function sessaoView() {
-  const ss = cache.session, ids = ss.ids || [], pos = ss.pos || {}, size = ss.size || 38, fx = ss.fx || {}, pl = cache.cards.filter(c => ids.includes(c.id));
-  $("#main").innerHTML = `<div class="stage full" style="background-image:url('${ss.map || ""}')">${pl.map((c, i) => { const p = pos[c.id] || {x: (i + 1) / (pl.length + 1) * 100, y: 4};
-    return `<div class="fig" data-id="${c.id}" style="left:${p.x}%;bottom:${p.y}%">${c.foto ? `<img src="${c.foto}" style="height:${size}vh" draggable="false">` : `<div class="nof" style="height:${size}vh">👤</div>`}<span>${esc(c.name)}</span></div>`; }).join("")}${!ss.map && !isAdmin ? '<p class="m" style="position:absolute;top:80px;left:24px">Aguardando o mestre escolher o cenário…</p>' : ""}${fx.night ? '<div class="ov night"></div>' : ""}${fx.cold ? '<div class="ov cold"></div>' : ""}${fx.fog ? '<div class="ov fog"></div>' : ""}${fx.alert ? '<div class="ov alert"></div>' : ""}${fx.rain || fx.storm || fx.snow || fx.embers ? `<canvas class="fxc" data-m="${[fx.rain || fx.storm ? "rain" : "", fx.storm ? "storm" : "", fx.snow ? "snow" : "", fx.embers ? "embers" : ""].filter(Boolean).join(",")}"></canvas>` : ""}</div>
-  ${isAdmin ? `<div class="sctl"><button class="g" id="sct">⚙ Controles</button><div id="scb"><div class="row"><b>Cenário</b><input type="file" id="mp" accept="image/*"><button class="g" id="cm">Remover</button></div><div class="row"><b>Tamanho</b><input type="range" id="sz" min="15" max="80" value="${size}"></div><b>Efeitos</b><div class="fxg">${FXS.map(([k, n]) => `<button class="g ${fx[k] ? "on" : ""}" data-fx="${k}">${n}</button>`).join("")}</div><b>Sons</b><div class="fxg">${SFX.map(([k, n]) => `<button class="g" data-sfx="${k}">${n}</button>`).join("")}<button class="g" id="fxc">Limpar efeitos</button></div><b>Personagens na cena</b><div class="chk">${cache.cards.map(c => `<label><input type="checkbox" data-p="${c.id}" ${ids.includes(c.id) ? "checked" : ""}> ${esc(c.name)}</label>`).join("")}</div><button class="g" id="rp">Reposicionar</button><p class="m" style="margin:0;font-size:12px">Arraste os personagens na cena. PNG sem fundo se mistura ao cenário.</p></div></div>` : ""}`;
-  const cv = $(".fxc"); if (cv) runFx(cv);
-  if (!isAdmin) return;
-  const S = (o) => db.doc("session/current").set(o, {merge: true});
+const SS = o => db.doc("session/current").set(o, {merge: true});
+const SCB = o => db.doc("session/combate").set(o, {merge: true});
+const fxLayer = fx => `${fx.night ? '<div class="ov night"></div>' : ""}${fx.cold ? '<div class="ov cold"></div>' : ""}${fx.fog ? '<div class="ov fog"></div>' : ""}${fx.alert ? '<div class="ov alert"></div>' : ""}${fx.rain || fx.storm || fx.snow || fx.embers ? `<canvas class="fxc" data-m="${[fx.rain || fx.storm ? "rain" : "", fx.storm ? "storm" : "", fx.snow ? "snow" : "", fx.embers ? "embers" : ""].filter(Boolean).join(",")}"></canvas>` : ""}`;
+const scPanel = (ss, mod, extra) => { const fx = ss.fx || {}, ids = ss.ids || [], nids = ss.nids || [];
+  return `<div class="sctl"><button class="g" id="sct">⚙ Controles</button><div id="scb">
+  <div class="fxg"><button class="g ${mod == "mapa" ? "" : "on"}" data-mod="exib">🎭 Exibição</button><button class="g ${mod == "mapa" ? "on" : ""}" data-mod="mapa">🗺 Mapa de combate</button></div>${extra}
+  <b>Efeitos</b><div class="fxg">${FXS.map(([k, n]) => `<button class="g ${fx[k] ? "on" : ""}" data-fx="${k}">${n}</button>`).join("")}</div>
+  <b>Sons</b><div class="fxg">${SFX.map(([k, n]) => `<button class="g" data-sfx="${k}">${n}</button>`).join("")}<button class="g" id="fxc">Limpar efeitos</button></div>
+  <b>Personagens na cena</b>
+  <span class="m">Jogadores</span><div class="chk">${cache.cards.map(c => `<label><input type="checkbox" data-p="${c.id}" ${ids.includes(c.id) ? "checked" : ""}> ${esc(c.name)}</label>`).join("") || '<span class="m">Nenhum jogador.</span>'}</div>
+  <span class="m">NPCs</span><div class="chk">${cache.npcs.map(n => `<label><input type="checkbox" data-n="${n.id}" ${nids.includes(n.id) ? "checked" : ""}> ${esc(n.nome || "Sem nome")}</label>`).join("") || '<span class="m">Nenhum NPC criado.</span>'}</div>
+  <button class="g" id="npr">↻ Atualizar NPCs na cena</button></div></div>`; };
+const bindScPanel = ss => { const fx = ss.fx || {};
   $("#sct").onclick = () => $("#scb").classList.toggle("off");
-  document.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => S({fx: {[b.dataset.fx]: !fx[b.dataset.fx]}}));
-  document.querySelectorAll("[data-sfx]").forEach(b => b.onclick = () => S({sfx: {n: b.dataset.sfx, id: Date.now()}}));
-  $("#fxc").onclick = () => S({fx: Object.fromEntries(FXS.map(([k]) => [k, false]))});
-  $("#mp").onchange = async e => S({map: await img(e.target.files[0], 2000, .85, false, 950000)});
-  $("#cm").onclick = () => S({map: ""});
+  document.querySelectorAll("[data-mod]").forEach(b => b.onclick = () => SS({mod: b.dataset.mod}));
+  document.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => SS({fx: {[b.dataset.fx]: !fx[b.dataset.fx]}}));
+  document.querySelectorAll("[data-sfx]").forEach(b => b.onclick = () => SS({sfx: {n: b.dataset.sfx, id: Date.now()}}));
+  $("#fxc").onclick = () => SS({fx: Object.fromEntries(FXS.map(([k]) => [k, false]))});
+  document.querySelectorAll("[data-p]").forEach(e => e.onchange = () => SS({ids: [...document.querySelectorAll("[data-p]")].filter(x => x.checked).map(x => x.dataset.p)}));
+  const pub = id => { const n = cache.npcs.find(x => x.id == id); return n ? db.doc("cena/" + id).set({name: n.nome || "Sem nome", foto: n.foto || ""}) : null; };
+  document.querySelectorAll("[data-n]").forEach(e => e.onchange = async () => { if (e.checked) await pub(e.dataset.n); SS({nids: [...document.querySelectorAll("[data-n]")].filter(x => x.checked).map(x => x.dataset.n)}); });
+  $("#npr").onclick = () => (ss.nids || []).forEach(pub); };
+
+function sessaoView() {
+  const ss = cache.session;
+  if (ss.mod == "mapa") return mapaView();
+  const ids = ss.ids || [], nids = ss.nids || [], pos = ss.pos || {}, size = ss.size || 38, fx = ss.fx || {};
+  const fg = [...cache.cards.filter(c => ids.includes(c.id)).map(c => ({id: c.id, name: c.name, foto: c.foto})), ...(cache.cena || []).filter(n => nids.includes(n.id))];
+  $("#main").innerHTML = `<div class="stage full" style="background-image:url('${ss.map || ""}')">${fg.map((c, i) => { const p = pos[c.id] || {x: (i + 1) / (fg.length + 1) * 100, y: 4};
+    return `<div class="fig" data-id="${c.id}" style="left:${p.x}%;bottom:${p.y}%">${c.foto ? `<img src="${c.foto}" style="height:${size}vh" draggable="false">` : `<div class="nof" style="height:${size}vh">👤</div>`}<span>${esc(c.name)}</span></div>`; }).join("")}${!ss.map && !isAdmin ? '<p class="m" style="position:absolute;top:80px;left:24px">Aguardando o mestre escolher o cenário…</p>' : ""}${fxLayer(fx)}</div>
+  ${isAdmin ? scPanel(ss, "exib", `<div class="row"><b>Cenário</b><input type="file" id="mp" accept="image/*"><button class="g" id="cm">Remover</button></div><div class="row"><b>Tamanho</b><input type="range" id="sz" min="15" max="80" value="${size}"></div><button class="g" id="rp">Reposicionar</button><p class="m" style="margin:0;font-size:12px">Arraste os personagens na cena. PNG sem fundo se mistura ao cenário.</p>`) : ""}`;
+  const fxc = $(".fxc"); if (fxc) runFx(fxc);
+  if (!isAdmin) return;
+  bindScPanel(ss);
+  $("#mp").onchange = async e => SS({map: await img(e.target.files[0], 2000, .85, false, 950000)});
+  $("#cm").onclick = () => SS({map: ""});
   $("#sz").oninput = e => document.querySelectorAll(".fig img,.fig .nof").forEach(i => i.style.height = e.target.value + "vh");
-  $("#sz").onchange = e => S({size: +e.target.value});
+  $("#sz").onchange = e => SS({size: +e.target.value});
   $("#rp").onclick = () => db.doc("session/current").update({pos: firebase.firestore.FieldValue.delete()}).catch(() => {});
-  document.querySelectorAll("[data-p]").forEach(e => e.onchange = () => S({ids: [...document.querySelectorAll("[data-p]")].filter(x => x.checked).map(x => x.dataset.p)}));
   document.querySelectorAll(".fig").forEach(f => { f.style.cursor = "grab";
     f.onpointerdown = ev => { ev.preventDefault(); const st = $(".stage").getBoundingClientRect(), id = f.dataset.id, x0 = parseFloat(f.style.left), y0 = parseFloat(f.style.bottom), px = ev.clientX, py = ev.clientY; let nx = x0, ny = y0; f.setPointerCapture(ev.pointerId);
       f.onpointermove = e => { nx = Math.max(0, Math.min(100, x0 + (e.clientX - px) / st.width * 100)); ny = Math.max(-5, Math.min(90, y0 - (e.clientY - py) / st.height * 100)); f.style.left = nx + "%"; f.style.bottom = ny + "%"; };
-      f.onpointerup = () => { f.onpointermove = f.onpointerup = null; S({pos: {[id]: {x: nx, y: ny}}}); }; }; });
+      f.onpointerup = () => { f.onpointermove = f.onpointerup = null; SS({pos: {[id]: {x: nx, y: ny}}}); }; }; });
+}
+
+function mapaView() {
+  const ss = cache.session, cb = cache.cb ||= {}, fx = ss.fx || {}, cols = cb.cols || 30, mpc = cb.m ?? 1.5, W = cb.w || 1600, H = cb.h || 900, yc = cols * H / W, Hs = 1000 * H / W, ids = ss.ids || [], nids = ss.nids || [], tk = cb.tokens ||= {};
+  const all = [...cache.cards.filter(c => ids.includes(c.id)).map(c => ({id: c.id, name: c.name, foto: c.foto, pc: 1, own: (c.owner || c.id) === me.uid})), ...(cache.cena || []).filter(n => nids.includes(n.id)).map(n => ({id: n.id, name: n.name, foto: n.foto}))];
+  const T = all.map((c, i) => { const t = tk[c.id] || {}; return {...c, x: t.x ?? ((i % cols) + .5) / cols, y: t.y ?? (Math.floor(i / cols) + .5) / yc, s: t.s ?? 1, vis: t.vis ?? 0}; });
+  const mine = !isAdmin ? T.filter(t => t.own && t.vis > 0) : [];
+  const gridL = cb.grid === false ? "" : Array.from({length: cols + 1}, (_, i) => `<line x1="${i * 1000 / cols}" y1="0" x2="${i * 1000 / cols}" y2="${Hs}"/>`).join("") + Array.from({length: Math.floor(yc) + 1}, (_, j) => `<line x1="0" y1="${j * 1000 / cols}" x2="1000" y2="${j * 1000 / cols}"/>`).join("");
+  const doors = (cb.portas || []).map((d, i) => `<line class="dr ${d.o ? "open" : ""}" data-door="${i}" x1="${d.x1 * 1000}" y1="${d.y1 * Hs}" x2="${d.x2 * 1000}" y2="${d.y2 * Hs}"/>`).join("");
+  const visC = isAdmin ? T.filter(t => t.vis > 0).map(t => `<circle class="vc" cx="${t.x * 1000}" cy="${t.y * Hs}" r="${t.vis * 1000 / cols}"/>`).join("") : "";
+  const hidden = (cb.ocultos || []).map(r => `<rect class="${isAdmin ? "hd" : "hp"}" x="${r.x * 1000}" y="${r.y * Hs}" width="${r.w * 1000}" height="${r.h * Hs}"/>`).join("");
+  const tokHTML = T.map(t => `<div class="tk ${t.pc ? "pc" : "npc"} ${cbSel == t.id ? "sel" : ""}" data-id="${t.id}" style="left:${t.x * 100}%;top:${t.y * 100}%;width:${t.s / cols * 100}%;${t.foto ? `background-image:url('${t.foto}')` : ""}">${t.foto ? "" : "<i>👤</i>"}<span class="tn">${esc(t.name)}</span></div>`).join("");
+  const tools = isAdmin ? [["mover", "✥ Mover"], ["medir", "📏 Medir"], ["ocultar", "🙈 Ocultar"], ["revelar", "👁 Revelar"], ["porta", "🚪 Porta"], ["apagar", "🗑 Apagar porta"]] : [["mover", "✥ Ver"], ["medir", "📏 Medir"]];
+  const mapCtl = `<div class="row"><b>Mapa</b><input type="file" id="cmp" accept="image/*"><button class="g" id="ccm">Remover</button></div>
+    <div class="row"><label>Colunas <input type="number" id="cc" min="5" max="100" value="${cols}" style="width:70px"></label><label>m/casa <input type="number" id="cm2" step=".5" min=".1" value="${mpc}" style="width:70px"></label></div>
+    <label><input type="checkbox" id="cg" ${cb.grid === false ? "" : "checked"}> Mostrar grade</label>
+    <div class="row"><button class="g" id="rvt">Revelar tudo</button><button class="g" id="lpt">Limpar portas</button></div><div id="csel"></div>`;
+  $("#main").innerHTML = `<div class="cbs"><div class="cbb t-${cbTool}">${cache.cimgUrl ? `<img class="cbi" src="${cache.cimgUrl}" draggable="false">` : ""}
+    <svg class="cbv ${isAdmin ? "" : "ro"}" viewBox="0 0 1000 ${Hs}" preserveAspectRatio="none"><g class="cbg">${gridL}</g>${visC}${doors}</svg><canvas class="cbf"></canvas>${tokHTML}
+    <svg class="cbv top" viewBox="0 0 1000 ${Hs}" preserveAspectRatio="none">${hidden}<rect id="dr" class="hd" style="display:none"/>${cbPend ? `<circle cx="${cbPend.x * 1000}" cy="${cbPend.y * Hs}" r="8" fill="#fff"/>` : ""}<line id="rl" style="display:none"/><text id="rt" style="display:none"></text></svg></div></div>
+    <div class="cbfx">${fxLayer(fx)}</div>
+    <div class="cbtb">${tools.map(([k, n]) => `<button class="g ${cbTool == k ? "on" : ""}" data-tool="${k}">${n}</button>`).join("")}<label class="m">Zoom <input type="range" id="zm" min="1" max="3" step=".25" value="${cbZoom}"></label></div>
+    ${isAdmin ? scPanel(ss, "mapa", mapCtl) : ""}`;
+  const bd = $(".cbb"), cs = $(".cbs");
+  const pt = ev => { const r = bd.getBoundingClientRect(); return {x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height}; };
+  const dist = (a, b) => Math.hypot((b.x - a.x) * cols, (b.y - a.y) * yc);
+  const sx = v => Math.round(v * cols * 2) / (cols * 2), sy = v => Math.round(v * yc * 2) / (yc * 2);
+  const cl = v => Math.max(0, Math.min(1, v));
+  const fog = () => { const c = $(".cbf"); if (!c || !mine.length) return; c.width = bd.clientWidth; c.height = bd.clientHeight; const x = c.getContext("2d"), cp = c.width / cols; x.fillStyle = "rgba(0,0,0,.96)"; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = "destination-out";
+    mine.forEach(m => { const gx = m.x * c.width, gy = m.y * c.height, r = m.vis * cp, g = x.createRadialGradient(gx, gy, r * .6, gx, gy, r); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.beginPath(); x.arc(gx, gy, r, 0, 6.3); x.fill(); });
+    const cp2 = c.width / cols; document.querySelectorAll(".tk").forEach(el => { const t = T.find(y => y.id == el.dataset.id); if (t.own) return; el.style.visibility = mine.some(m => Math.hypot((t.x - m.x) * c.width, (t.y - m.y) * c.height) <= m.vis * cp2) ? "visible" : "hidden"; }); };
+  const layout = () => { const f = Math.min(cs.offsetWidth / W, cs.offsetHeight / H) * cbZoom; bd.style.width = W * f + "px"; bd.style.height = H * f + "px"; fog(); };
+  new ResizeObserver(layout).observe(cs); layout();
+  const fxc = $(".fxc"); if (fxc) runFx(fxc);
+  const rul = (a, b) => { const l = $("#rl"), t = $("#rt"), d = dist(a, b); l.setAttribute("x1", a.x * 1000); l.setAttribute("y1", a.y * Hs); l.setAttribute("x2", b.x * 1000); l.setAttribute("y2", b.y * Hs); l.style.display = ""; t.textContent = `${(d * mpc).toFixed(1).replace(".", ",")} m · ${d.toFixed(1).replace(".", ",")} casas`; t.setAttribute("x", (a.x + b.x) / 2 * 1000); t.setAttribute("y", (a.y + b.y) / 2 * Hs - 10); t.style.display = ""; };
+  const hideRul = () => { $("#rl") && ($("#rl").style.display = "none"); $("#rt") && ($("#rt").style.display = "none"); };
+  document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => { cbTool = b.dataset.tool; cbPend = null; bd.className = "cbb t-" + cbTool; document.querySelectorAll("[data-tool]").forEach(x => x.classList.toggle("on", x == b)); });
+  $("#zm").oninput = e => { cbZoom = +e.target.value; layout(); };
+  const drag = (ev, mv, up) => { bd.setPointerCapture(ev.pointerId); bd.onpointermove = e => mv(pt(e)); bd.onpointerup = e => { bd.onpointermove = bd.onpointerup = null; up(pt(e)); }; };
+  bd.onpointerdown = ev => { const a = pt(ev);
+    if (cbTool == "medir") { rul(a, a); return drag(ev, b => rul(a, b), () => setTimeout(hideRul, 5000)); }
+    if (!isAdmin) return;
+    if (cbTool == "ocultar") { const r = $("#dr"); r.style.display = ""; const set = b => { r.setAttribute("x", Math.min(a.x, b.x) * 1000); r.setAttribute("y", Math.min(a.y, b.y) * Hs); r.setAttribute("width", Math.abs(b.x - a.x) * 1000); r.setAttribute("height", Math.abs(b.y - a.y) * Hs); };
+      return drag(ev, set, b => { r.style.display = "none"; const w = Math.abs(b.x - a.x), hh = Math.abs(b.y - a.y); if (w > .005 && hh > .005) SCB({ocultos: [...(cb.ocultos || []), {x: cl(Math.min(a.x, b.x)), y: cl(Math.min(a.y, b.y)), w, h: hh}]}); }); }
+    if (cbTool == "revelar") { let i = -1; (cb.ocultos || []).forEach((r, j) => { if (a.x >= r.x && a.x <= r.x + r.w && a.y >= r.y && a.y <= r.y + r.h) i = j; }); if (i >= 0) SCB({ocultos: cb.ocultos.filter((_, j) => j != i)}); return; }
+    if (cbTool == "porta") { const q = {x: cl(sx(a.x)), y: cl(sy(a.y))}; if (!cbPend) { cbPend = q; mapaView(); } else { const d = {x1: cbPend.x, y1: cbPend.y, x2: q.x, y2: q.y, o: false}; cbPend = null; SCB({portas: [...(cb.portas || []), d]}); } } };
+  if (!isAdmin) return;
+  document.querySelectorAll(".dr").forEach(l => l.onpointerdown = ev => { const i = +l.dataset.door, ps = [...(cb.portas || [])];
+    if (cbTool == "apagar") { ev.stopPropagation(); SCB({portas: ps.filter((_, j) => j != i)}); } else if (cbTool == "mover") { ev.stopPropagation(); ps[i] = {...ps[i], o: !ps[i].o}; SCB({portas: ps}); } });
+  const pend = {}, setTok = (id, patch) => { tk[id] = {...(tk[id] || {}), ...patch}; pend[id] = {...(pend[id] || {}), ...patch}; clearTimeout(setTok.t); setTok.t = setTimeout(() => SCB({tokens: {...pend}}), 350); };
+  const selUI = () => { const el = $("#csel"); if (!el) return; const t = T.find(x => x.id == cbSel);
+    el.innerHTML = t ? `<b>${esc(t.name)}</b><div class="row">Tamanho <button class="g" data-sz="-.5">−</button><b>${tk[t.id]?.s ?? 1}</b><button class="g" data-sz=".5">+</button></div><div class="row">Visão (casas) <button class="g" data-vs="-1">−</button><b>${tk[t.id]?.vis ?? 0}</b><button class="g" data-vs="1">+</button></div><p class="m" style="margin:0;font-size:12px">Visão 0 = enxerga tudo. A rodinha do mouse sobre o personagem também muda o tamanho.</p>` : '<p class="m" style="margin:0">Clique em um personagem para ajustar tamanho e visão.</p>';
+    el.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { setTok(t.id, {s: Math.max(.5, Math.min(8, (tk[t.id]?.s ?? 1) + +b.dataset.sz))}); const e2 = document.querySelector(`.tk[data-id="${t.id}"]`); if (e2) e2.style.width = tk[t.id].s / cols * 100 + "%"; selUI(); });
+    el.querySelectorAll("[data-vs]").forEach(b => b.onclick = () => { setTok(t.id, {vis: Math.max(0, Math.min(30, (tk[t.id]?.vis ?? 0) + +b.dataset.vs))}); selUI(); }); };
+  document.querySelectorAll(".tk").forEach(el => { const id = el.dataset.id;
+    el.onpointerdown = ev => { if (cbTool != "mover") return; ev.stopPropagation(); ev.preventDefault(); cbSel = id; document.querySelectorAll(".tk").forEach(x => x.classList.toggle("sel", x == el)); selUI();
+      const st = pt(ev), t0 = {x: parseFloat(el.style.left) / 100, y: parseFloat(el.style.top) / 100}; let cur = t0, moved = false; el.setPointerCapture(ev.pointerId);
+      el.onpointermove = e => { const p = pt(e); cur = {x: t0.x + p.x - st.x, y: t0.y + p.y - st.y}; moved = true; el.style.left = cur.x * 100 + "%"; el.style.top = cur.y * 100 + "%"; rul(t0, cur); };
+      el.onpointerup = () => { el.onpointermove = el.onpointerup = null; if (!moved) return; const f = {x: cl(sx(cur.x)), y: cl(sy(cur.y))}; el.style.left = f.x * 100 + "%"; el.style.top = f.y * 100 + "%"; rul(t0, f); setTimeout(hideRul, 4000); tk[id] = {...(tk[id] || {}), ...f}; SCB({tokens: {[id]: f}}); }; };
+    el.onwheel = ev => { ev.preventDefault(); const n = Math.max(.5, Math.min(8, (tk[id]?.s ?? 1) + (ev.deltaY < 0 ? .5 : -.5))); setTok(id, {s: n}); el.style.width = n / cols * 100 + "%"; if (cbSel == id) selUI(); }; });
+  bindScPanel(ss); selUI();
+  $("#cmp").onchange = async e => { const f = e.target.files[0]; if (!f) return; const d = await img(f, 2000, .85, false, 950000), im = new Image(); im.src = d; await im.decode(); await db.doc("session/cimg").set({img: d}); SCB({w: im.naturalWidth, h: im.naturalHeight}); };
+  $("#ccm").onclick = async () => { await db.doc("session/cimg").set({img: ""}); SCB({w: 1600, h: 900}); };
+  $("#cc").onchange = e => SCB({cols: Math.max(5, Math.min(100, +e.target.value || 30))});
+  $("#cm2").onchange = e => SCB({m: +e.target.value || 1.5});
+  $("#cg").onchange = e => SCB({grid: e.target.checked});
+  $("#rvt").onclick = () => SCB({ocultos: []}); $("#lpt").onclick = () => SCB({portas: []});
 }
 
 /* ---------- EFEITOS ESPECIAIS ---------- */
