@@ -158,6 +158,8 @@ nav{z-index:6}
 .modsw{position:fixed;top:66px;left:14px;z-index:4;display:flex;gap:6px}.modsw button{padding:6px 12px;font-size:12px;background:#000c}.modsw .on{background:linear-gradient(#e0252f,#a31820);border-color:var(--r)}
 .cbd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .fig span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin:0 0 6px;opacity:0;transition:opacity .15s;white-space:nowrap;pointer-events:none}.fig:hover span{opacity:1}
+.tk.own{z-index:5;box-shadow:0 0 0 3px #fff,0 0 18px 4px #fff9;animation:ownp 2s ease-in-out infinite}@keyframes ownp{50%{box-shadow:0 0 0 3px #fff,0 0 8px 1px #fff5}}
+.cbhint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:8px 14px;border-radius:10px;z-index:4;color:var(--m)}
 </style>
 </head>
 <body>
@@ -549,12 +551,13 @@ function sessaoView() {
 function mapaView() {
   const ss = cache.session, cb = cache.cb ||= {}, fx = ss.fx || {}, cols = cb.cols || 30, mpc = cb.m ?? 1.5, W = cb.w || 1600, H = cb.h || 900, yc = cols * H / W, rows = Math.ceil(yc), Hs = 1000 * H / W, ids = ss.ids || [], nids = ss.nids || [], tk = cache.tk ||= {};
   const all = [...cache.cards.filter(c => ids.includes(c.id)).map(c => ({id: c.id, name: c.name, foto: c.foto, pc: 1, own: (c.owner || c.id) === me.uid})), ...(cache.cena || []).filter(n => nids.includes(n.id)).map(n => ({id: n.id, name: n.name, foto: n.foto}))];
-  const T = all.map((c, i) => { const t = tk[c.id] || {}; return {...c, x: t.x ?? ((i % cols) + .5) / cols, y: t.y ?? (Math.floor(i / cols) + .5) / yc, s: t.s ?? 1, vis: t.vis ?? 0, vm: t.vm || "dark", dv: t.dv ?? mpc}; });
+  const dv0 = Math.max(mpc * 2, 3);
+  const T = all.map((c, i) => { const t = tk[c.id] || {}; return {...c, x: t.x ?? ((i % cols) + .5) / cols, y: t.y ?? (Math.floor(i / cols) + .5) / yc, s: t.s ?? 1, vis: t.vis ?? 0, vm: t.vm || "dark", dv: t.dv ?? dv0}; });
   const mine = !isAdmin ? T.filter(t => t.own && t.vis > 0) : [];
   const mk = Array.from({length: cols * rows}, (_, i) => (cb.mask || "")[i] == "1"), dk = Array.from({length: cols * rows}, (_, i) => (cb.dark || "")[i] == "1");
   const gridL = cb.grid === false ? "" : Array.from({length: cols + 1}, (_, i) => `<line x1="${i * 1000 / cols}" y1="0" x2="${i * 1000 / cols}" y2="${Hs}"/>`).join("") + Array.from({length: Math.floor(yc) + 1}, (_, j) => `<line x1="0" y1="${j * 1000 / cols}" x2="1000" y2="${j * 1000 / cols}"/>`).join("");
   const visC = isAdmin ? T.filter(t => t.vis > 0).map(t => `<circle class="vc" cx="${t.x * 1000}" cy="${t.y * Hs}" r="${t.vis / mpc * 1000 / cols}"/>`).join("") : "";
-  const tokHTML = T.map(t => `<div class="tk ${t.pc ? "pc" : "npc"} ${cbSel == t.id ? "sel" : ""}" data-id="${t.id}" style="left:${t.x * 100}%;top:${t.y * 100}%;width:${t.s / cols * 100}%;${t.foto ? `background-image:url('${t.foto}')` : ""}">${t.foto ? "" : "<i>👤</i>"}<span class="tn">${esc(t.name)}</span></div>`).join("");
+  const tokHTML = T.map(t => `<div class="tk ${t.pc ? "pc" : "npc"} ${t.own ? "own" : ""} ${cbSel == t.id ? "sel" : ""}" data-id="${t.id}" style="left:${t.x * 100}%;top:${t.y * 100}%;width:${t.s / cols * 100}%;${t.foto ? `background-image:url('${t.foto}')` : ""}">${t.foto ? "" : "<i>👤</i>"}<span class="tn">${esc(t.name)}</span></div>`).join("");
   const tools = isAdmin ? [["mover", "✥ Mover"], ["medir", "📏 Medir"], ["ocultar", "🙈 Ocultar"], ["apagar", "🧽 Apagar ocultação"], ["escuro", "🌑 Escuro"], ["apagarescuro", "🧽 Apagar escuro"]] : [["mover", "✥ Mover"], ["medir", "📏 Medir"]];
   const mapCtl = `<div class="row"><b>Mapa</b><input type="file" id="cmp" accept="image/*"><button class="g" id="ccm">Remover</button></div>
     <div class="row"><label>Colunas <input type="number" id="cc" min="5" max="100" value="${cols}" style="width:70px"></label><label>m/casa <input type="number" id="cm2" step=".5" min=".1" value="${mpc}" style="width:70px"></label></div>
@@ -565,7 +568,7 @@ function mapaView() {
     <svg class="cbv top" viewBox="0 0 1000 ${Hs}" preserveAspectRatio="none"><line id="rl" style="display:none"/><text id="rt" style="display:none"></text></svg></div></div>
     <div class="cbfx">${fxLayer(fx)}</div>
     <div class="cbtb">${tools.map(([k, n]) => `<button class="g ${cbTool == k ? "on" : ""}" data-tool="${k}">${n}</button>`).join("")}<button class="g" id="zi">＋</button><button class="g" id="zo">−</button><button class="g" id="zc">⌖ Centralizar</button>${isAdmin ? `<label class="m">Pincel <select id="br">${[1, 2, 3, 4, 6].map(n => `<option ${n == cbBrush ? "selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}</div>
-    ${isAdmin ? scPanel(ss, "mapa", mapCtl) : modsw("mapa")}`;
+    ${isAdmin ? scPanel(ss, "mapa", mapCtl) : modsw("mapa")}${!isAdmin && !T.some(t => t.own) ? '<div class="cbhint">Seu personagem ainda não foi colocado no mapa pelo mestre.</div>' : ""}`;
   const bd = $(".cbb"), cs = $(".cbs");
   cbCam ||= {x: 0, y: 0, k: 1, init: false};
   const pt = ev => { const r = bd.getBoundingClientRect(); return {x: (ev.clientX - r.left) / r.width, y: (ev.clientY - r.top) / r.height}; };
@@ -612,11 +615,11 @@ function mapaView() {
     if (isAdmin && (cbTool == "escuro" || cbTool == "apagarescuro")) { const v = cbTool == "escuro"; paintAt(a, v, dk); return drag(ev, b => paintAt(b, v, dk), saveDark); } };
   const setTok = (id, patch) => { tk[id] = {...(tk[id] || {}), ...patch}; setTok.p ||= {}; setTok.p[id] = {...(setTok.p[id] || {}), ...patch}; clearTimeout(setTok.t); setTok.t = setTimeout(() => { Object.entries(setTok.p).forEach(([k, v]) => db.doc("tokens/" + k).set(v, {merge: true})); setTok.p = {}; }, 350); };
   const selUI = () => { const el = $("#csel"); if (!el) return; const t = T.find(x => x.id == cbSel), d = t && tk[t.id] || {};
-    el.innerHTML = t ? `<b>${esc(t.name)}</b><div class="row">Tamanho <button class="g" data-sz="-.5">−</button><b>${d.s ?? 1}</b><button class="g" data-sz=".5">+</button></div><div class="row">Visão <button class="g" data-vs="-1">−</button><b>${d.vis ?? 0} m</b><button class="g" data-vs="1">+</button></div><div class="row">Visão no escuro <button class="g" data-dv="-1">−</button><b>${d.dv ?? mpc} m</b><button class="g" data-dv="1">+</button></div><div class="row">Modo da visão <button class="g" id="vmt">${d.vm == "fog" ? "🌫 Fog" : "🌑 Escuro"}</button></div><p class="m" style="margin:0;font-size:12px">Visão 0 = enxerga tudo. Shift + rodinha sobre o personagem também muda o tamanho.</p>` : '<p class="m" style="margin:0">Clique em um personagem para ajustar tamanho e visão.</p>';
+    el.innerHTML = t ? `<b>${esc(t.name)}</b><div class="row">Tamanho <button class="g" data-sz="-.5">−</button><b>${d.s ?? 1}</b><button class="g" data-sz=".5">+</button></div><div class="row">Visão <button class="g" data-vs="-1">−</button><b>${d.vis ?? 0} m</b><button class="g" data-vs="1">+</button></div><div class="row">Visão no escuro <button class="g" data-dv="-1">−</button><b>${d.dv ?? dv0} m</b><button class="g" data-dv="1">+</button></div><div class="row">Modo da visão <button class="g" id="vmt">${d.vm == "fog" ? "🌫 Fog" : "🌑 Escuro"}</button></div><p class="m" style="margin:0;font-size:12px">Visão 0 = enxerga tudo. Shift + rodinha sobre o personagem também muda o tamanho.</p>` : '<p class="m" style="margin:0">Clique em um personagem para ajustar tamanho e visão.</p>';
     if (!t) return;
     el.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { setTok(t.id, {s: Math.max(.5, Math.min(8, (tk[t.id]?.s ?? 1) + +b.dataset.sz))}); const e2 = document.querySelector(`.tk[data-id="${t.id}"]`); if (e2) e2.style.width = tk[t.id].s / cols * 100 + "%"; selUI(); });
     el.querySelectorAll("[data-vs]").forEach(b => b.onclick = () => { setTok(t.id, {vis: Math.max(0, Math.min(300, Math.round(((tk[t.id]?.vis ?? 0) + +b.dataset.vs * mpc) * 10) / 10))}); selUI(); });
-    el.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { setTok(t.id, {dv: Math.max(0, Math.min(300, Math.round(((tk[t.id]?.dv ?? mpc) + +b.dataset.dv * mpc) * 10) / 10))}); selUI(); });
+    el.querySelectorAll("[data-dv]").forEach(b => b.onclick = () => { setTok(t.id, {dv: Math.max(0, Math.min(300, Math.round(((tk[t.id]?.dv ?? dv0) + +b.dataset.dv * mpc) * 10) / 10))}); selUI(); });
     $("#vmt").onclick = () => { setTok(t.id, {vm: (tk[t.id]?.vm == "fog") ? "dark" : "fog"}); selUI(); }; };
   document.querySelectorAll(".tk").forEach(el => { const id = el.dataset.id, t = T.find(x => x.id == id), can = isAdmin || t.own;
     el.onpointerdown = ev => { if (ev.button != 0 || !can || cbTool != "mover") return; ev.stopPropagation(); ev.preventDefault();
