@@ -575,12 +575,13 @@ function mapaView() {
   const apply = () => { bd.style.transform = `translate(${cbCam.x}px,${cbCam.y}px) scale(${cbCam.k})`; };
   const drawMask = () => { const c = $(".cbh"); c.width = bd.clientWidth; c.height = bd.clientHeight; const x = c.getContext("2d"), cw = c.width / cols, ch = c.height / yc; x.fillStyle = isAdmin ? "rgba(211,32,44,.38)" : "#000";
     mk.forEach((v, i) => { if (v) x.fillRect((i % cols) * cw - .5, Math.floor(i / cols) * ch - .5, cw + 1, ch + 1); }); };
+  const inD = t => dk[Math.min(rows - 1, Math.floor(t.y * yc)) * cols + Math.min(cols - 1, Math.floor(t.x * cols))];
   const drawDark = () => { const c = $(".cbd"); c.width = bd.clientWidth; c.height = bd.clientHeight; const x = c.getContext("2d"), cw = c.width / cols, ch = c.height / yc;
-    x.fillStyle = isAdmin ? "rgba(0,0,0,.5)" : "rgba(0,0,0,.97)"; dk.forEach((v, i) => { if (v) x.fillRect((i % cols) * cw - .5, Math.floor(i / cols) * ch - .5, cw + 1, ch + 1); });
-    if (!isAdmin) { x.globalCompositeOperation = "destination-out"; T.filter(t => t.own).forEach(m => { const gx = m.x * c.width, gy = m.y * c.height, r = Math.max(m.dv / mpc * cw, 4), g = x.createRadialGradient(gx, gy, r * .5, gx, gy, r); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.beginPath(); x.arc(gx, gy, r, 0, 6.3); x.fill(); }); } };
+    x.fillStyle = isAdmin ? "rgba(25,35,90,.55)" : "#000"; dk.forEach((v, i) => { if (v) x.fillRect((i % cols) * cw - .5, Math.floor(i / cols) * ch - .5, cw + 1, ch + 1); });
+    if (!isAdmin) { x.globalCompositeOperation = "destination-out"; T.filter(t => t.own && inD(t)).forEach(m => { const gx = m.x * c.width, gy = m.y * c.height, r = Math.max(m.dv / mpc * cw, 4), g = x.createRadialGradient(gx, gy, r * .5, gx, gy, r); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.beginPath(); x.arc(gx, gy, r, 0, 6.3); x.fill(); }); } };
   const tokVis = () => { if (isAdmin) return; const bw = bd.clientWidth, bh = bd.clientHeight, cp = bw / cols, own = T.filter(t => t.own);
     document.querySelectorAll(".tk").forEach(el => { const t = T.find(y => y.id == el.dataset.id); if (t.own) return; const near = (m, r) => Math.hypot((t.x - m.x) * bw, (t.y - m.y) * bh) <= r / mpc * cp;
-      let ok = !mine.length || mine.some(m => near(m, m.vis)); if (ok && dk[Math.min(rows - 1, Math.floor(t.y * yc)) * cols + Math.min(cols - 1, Math.floor(t.x * cols))]) ok = own.some(m => near(m, m.dv));
+      let ok = !mine.length || mine.some(m => near(m, m.vis)); if (ok && inD(t)) ok = own.some(m => inD(m) && near(m, m.dv));
       el.style.visibility = ok ? "visible" : "hidden"; }); };
   const fog = () => { const c = $(".cbf"); if (!c || !mine.length) return; c.width = bd.clientWidth; c.height = bd.clientHeight; const x = c.getContext("2d"), cp = c.width / cols, dark = mine.some(m => m.vm != "fog");
     x.fillStyle = dark ? "rgba(0,0,0,.97)" : "rgba(42,46,56,.78)"; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = "destination-out";
